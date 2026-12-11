@@ -1,0 +1,669 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account metadata, PII, and Cloudinary upload preset preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "cloudinaryCloudName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "cloudinaryUploadPreset": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Public creator channel profile with subscriber and view aggregates.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^@[a-zA-Z0-9_.\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bannerColor": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subscriberCount": {
+          "type": "number"
+        },
+        "videoCount": {
+          "type": "number"
+        },
+        "totalViews": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "handle",
+        "displayName",
+        "subscriberCount",
+        "videoCount",
+        "totalViews",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Video metadata document in Firestore pointing to Cloudinary media URLs.",
+      "type": "object",
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "channelHandle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "channelAvatar": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "cloudinaryPublicId": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "storageProvider": {
+          "type": "string",
+          "enum": ["cloudinary", "starter_reel"]
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Film & Cinema",
+            "Music",
+            "Technology",
+            "Adventure",
+            "Culinary",
+            "Design",
+            "Gaming",
+            "Education"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "unlisted"]
+        },
+        "viewsCount": {
+          "type": "number"
+        },
+        "likesCount": {
+          "type": "number"
+        },
+        "dislikesCount": {
+          "type": "number"
+        },
+        "commentsCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "channelId",
+        "channelName",
+        "channelHandle",
+        "title",
+        "description",
+        "videoUrl",
+        "thumbnailUrl",
+        "cloudinaryPublicId",
+        "storageProvider",
+        "durationSec",
+        "category",
+        "visibility",
+        "viewsCount",
+        "likesCount",
+        "dislikesCount",
+        "commentsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or reply on a video document.",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorAvatar": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "parentCommentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "replyToAuthorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "replyToAuthorName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "likesCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "videoId",
+        "authorId",
+        "authorName",
+        "text",
+        "likesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reaction": {
+      "title": "Reaction",
+      "description": "User like or dislike reaction for a video.",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["like", "dislike"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["videoId", "userId", "type", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription to a creator channel with notification preference.",
+      "type": "object",
+      "properties": {
+        "subscriberId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "channelHandle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "channelAvatar": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notificationPreference": {
+          "type": "string",
+          "enum": ["all", "personalized", "none"]
+        },
+        "subscriberInterests": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "subscriberId",
+        "channelId",
+        "channelName",
+        "channelHandle",
+        "notificationPreference",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserNotificationPreferences": {
+      "title": "UserNotificationPreferences",
+      "description": "Global user notification settings and FCM push token.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pushEnabled": {
+          "type": "boolean"
+        },
+        "fcmToken": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "defaultCreatorPreference": {
+          "type": "string",
+          "enum": ["all", "personalized", "none"]
+        },
+        "videoUploadsEnabled": { "type": "boolean" },
+        "shortsUploadsEnabled": { "type": "boolean" },
+        "liveAlertsEnabled": { "type": "boolean" },
+        "likesEnabled": { "type": "boolean" },
+        "commentsEnabled": { "type": "boolean" },
+        "repliesEnabled": { "type": "boolean" },
+        "subscribersEnabled": { "type": "boolean" },
+        "announcementsEnabled": { "type": "boolean" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "pushEnabled",
+        "defaultCreatorPreference",
+        "videoUploadsEnabled",
+        "shortsUploadsEnabled",
+        "liveAlertsEnabled",
+        "likesEnabled",
+        "commentsEnabled",
+        "repliesEnabled",
+        "subscribersEnabled",
+        "announcementsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreatorNotificationPreference": {
+      "title": "CreatorNotificationPreference",
+      "description": "Per-creator notification bell preference stored under userNotificationPreferences/{userId}/creators/{channelId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "preference": {
+          "type": "string",
+          "enum": ["all", "personalized", "none"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "channelId", "channelName", "preference", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Real-time user notification document.",
+      "type": "object",
+      "properties": {
+        "recipientId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actorAvatar": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "video_upload",
+            "short_upload",
+            "live_stream",
+            "like",
+            "comment",
+            "comment_reply",
+            "new_subscriber",
+            "system"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "videoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "commentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "readAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dedupeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "recipientId",
+        "actorId",
+        "actorName",
+        "type",
+        "title",
+        "body",
+        "isRead",
+        "dedupeKey",
+        "createdAt"
+      ]
+    },
+    "VideoLike": {
+      "title": "VideoLike",
+      "description": "Deterministic per-user like edge for long videos or Shorts ({videoId}_{userId}).",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["videoId", "userId", "channelId", "createdAt"]
+    },
+    "UserVideoRef": {
+      "title": "UserVideoRef",
+      "description": "Reference entry in user history or saved playlist.",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "videoId",
+        "title",
+        "thumbnailUrl",
+        "channelId",
+        "channelName",
+        "durationSec",
+        "recordedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user account record containing email and saved Cloudinary settings."
+    },
+    "/users/{userId}/history/{videoId}": {
+      "schema": { "$ref": "#/entities/UserVideoRef" },
+      "description": "User watch history entries."
+    },
+    "/users/{userId}/saved/{videoId}": {
+      "schema": { "$ref": "#/entities/UserVideoRef" },
+      "description": "User Watch Later saved video entries."
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Public creator channel metadata."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Published video metadata pointing to Cloudinary video and thumbnail URLs."
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments and replies belonging to a specific video."
+    },
+    "/videos/{videoId}/reactions/{userId}": {
+      "schema": { "$ref": "#/entities/Reaction" },
+      "description": "Per-user like/dislike reaction on a video."
+    },
+    "/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "User-to-channel subscription edges keyed as {subscriberId}_{channelId} with notification preferences."
+    },
+    "/userNotificationPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/UserNotificationPreferences" },
+      "description": "Private per-user notification preferences and optional FCM token."
+    },
+    "/userNotificationPreferences/{userId}/creators/{channelId}": {
+      "schema": { "$ref": "#/entities/CreatorNotificationPreference" },
+      "description": "Per-creator bell settings (all, personalized, none) for the subscribed user."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User in-app notification inbox with deterministic deduplication keys."
+    },
+    "/videoLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Persistent per-user like records for long-form videos keyed as {videoId}_{userId}."
+    },
+    "/shortsLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Persistent per-user like records for Shorts keyed as {videoId}_{userId}."
+    }
+  }
+}

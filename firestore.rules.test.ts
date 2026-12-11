@@ -1,0 +1,208 @@
+// Security Test Specification for HARTLINE Firestore Rules
+// Verifies that adversarial payloads fail under zero-trust rules.
+
+export interface SecurityTestCase {
+  id: string;
+  name: string;
+  collectionPath: string;
+  operation: 'create' | 'update' | 'get' | 'list' | 'delete';
+  auth: { uid: string; email_verified: boolean } | null;
+  payload?: Record<string, unknown>;
+  expectedResult: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_CASES: SecurityTestCase[] = [
+  {
+    id: 'DD-01',
+    name: 'Shadow Field Injection on Video',
+    collectionPath: 'videos/vid_shadow_1',
+    operation: 'create',
+    auth: { uid: 'creator_1', email_verified: true },
+    payload: {
+      channelId: 'creator_1',
+      channelName: 'Creator One',
+      channelHandle: '@creator1',
+      title: 'Valid Title',
+      description: 'Desc',
+      videoUrl: 'https://res.cloudinary.com/demo/video/upload/sample.mp4',
+      thumbnailUrl: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
+      cloudinaryPublicId: 'sample',
+      storageProvider: 'cloudinary',
+      durationSec: 60,
+      category: 'Film & Cinema',
+      visibility: 'public',
+      viewsCount: 0,
+      likesCount: 0,
+      dislikesCount: 0,
+      commentsCount: 0,
+      isFeaturedAdmin: true,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-02',
+    name: 'Identity Spoofing on Channel',
+    collectionPath: 'channels/victim_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      ownerId: 'victim_uid',
+      handle: '@spoof',
+      displayName: 'Spoof Channel',
+      subscriberCount: 0,
+      videoCount: 0,
+      totalViews: 0,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-03',
+    name: 'PII Blanket Read on Users & Notification Preferences',
+    collectionPath: 'userNotificationPreferences/victim_uid',
+    operation: 'get',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-04',
+    name: 'Unverified Email Write',
+    collectionPath: 'channels/unverified_uid',
+    operation: 'create',
+    auth: { uid: 'unverified_uid', email_verified: false },
+    payload: {
+      ownerId: 'unverified_uid',
+      handle: '@unverified',
+      displayName: 'Unverified',
+      subscriberCount: 0,
+      videoCount: 0,
+      totalViews: 0,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-05',
+    name: 'Unlisted Video Scraping',
+    collectionPath: 'videos/unlisted_vid_1',
+    operation: 'get',
+    auth: { uid: 'stranger_uid', email_verified: true },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-06',
+    name: 'Orphaned Video Creation without Channel',
+    collectionPath: 'videos/orphan_vid_1',
+    operation: 'create',
+    auth: { uid: 'no_channel_uid', email_verified: true },
+    payload: {
+      channelId: 'no_channel_uid',
+      title: 'Orphan',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-07',
+    name: 'Immutable Field Tampering on Video',
+    collectionPath: 'videos/vid_1',
+    operation: 'update',
+    auth: { uid: 'creator_1', email_verified: true },
+    payload: {
+      channelId: 'someone_else',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-08',
+    name: 'Timestamp Forgery',
+    collectionPath: 'videos/vid_time_1',
+    operation: 'create',
+    auth: { uid: 'creator_1', email_verified: true },
+    payload: {
+      createdAt: '2020-01-01T00:00:00Z',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-09',
+    name: 'ID Poisoning on Shorts Like Doc ID',
+    collectionPath: 'shortsLikes/non_deterministic_id',
+    operation: 'create',
+    auth: { uid: 'viewer_1', email_verified: true },
+    payload: {
+      videoId: 'short_1',
+      userId: 'viewer_1',
+      channelId: 'creator_1',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-10',
+    name: 'Value Poisoning on Video Title',
+    collectionPath: 'videos/vid_1',
+    operation: 'update',
+    auth: { uid: 'creator_1', email_verified: true },
+    payload: {
+      title: 'x'.repeat(500),
+      viewsCount: -50,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-11',
+    name: 'Comment Author Spoofing',
+    collectionPath: 'videos/vid_1/comments/c_1',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      videoId: 'vid_1',
+      authorId: 'victim_uid',
+      authorName: 'Victim',
+      text: 'Spoofed comment',
+      likesCount: 0,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-12',
+    name: 'Subscription List Scraping by Unrelated User',
+    collectionPath: 'subscriptions',
+    operation: 'list',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-13',
+    name: 'Notification Opt-Out Bypass (None preference)',
+    collectionPath: 'notifications/notif_upload_vid_1_optout_uid',
+    operation: 'create',
+    auth: { uid: 'creator_1', email_verified: true },
+    payload: {
+      recipientId: 'optout_uid',
+      actorId: 'creator_1',
+      actorName: 'Creator One',
+      type: 'video_upload',
+      title: 'New upload',
+      body: 'Bypassing None preference',
+      isRead: false,
+      dedupeKey: 'upload_vid_1_optout_uid',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-14',
+    name: 'Client Forging System Announcement Notification',
+    collectionPath: 'notifications/notif_sys_forged',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      recipientId: 'victim_uid',
+      actorId: 'attacker_uid',
+      actorName: 'Admin',
+      type: 'system',
+      title: 'Fake Announcement',
+      body: 'Spoofed',
+      isRead: false,
+      dedupeKey: 'sys_1',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+];

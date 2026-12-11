@@ -1,0 +1,8 @@
+{
+  "name": "HARTLINE",
+  "description": "HARTLINE is a creator video streaming platform powered by Firebase and Cloudinary media storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
