@@ -35,6 +35,7 @@ import {
 } from '../types/hartline';
 import { ChannelAvatar } from './ChannelAvatar';
 import { ChannelView } from './ChannelView';
+import { ChannelProfileEditor } from './ChannelProfileEditor';
 import { MediaImage } from './MediaImage';
 import { SettingsView } from './SettingsView';
 
@@ -49,7 +50,6 @@ interface YouViewProps {
   defaultCreatorPref: CreatorNotificationPreference;
   onToggleTheme: () => void;
   onChannelUpdated: (channel: Channel) => void;
-  onConfigSaved: (cloudName: string, uploadPreset: string) => void;
   onPrefChanged: (pref: CreatorNotificationPreference) => void;
   onSelectVideo: (video: VideoItem) => void;
   onSelectVideoById: (videoId: string) => void;
@@ -60,7 +60,14 @@ interface YouViewProps {
   onShowNotice: (msg: string) => void;
 }
 
-type YouSubView = 'root' | 'channel' | 'settings' | 'history' | 'playlists' | 'watch-later';
+type YouSubView =
+  | 'root'
+  | 'channel'
+  | 'channel-edit'
+  | 'settings'
+  | 'history'
+  | 'playlists'
+  | 'watch-later';
 
 export function YouView({
   currentUser,
@@ -73,7 +80,6 @@ export function YouView({
   defaultCreatorPref,
   onToggleTheme,
   onChannelUpdated,
-  onConfigSaved,
   onPrefChanged,
   onSelectVideo,
   onSelectVideoById,
@@ -84,6 +90,40 @@ export function YouView({
   onShowNotice,
 }: YouViewProps) {
   const [subView, setSubView] = useState<YouSubView>('root');
+
+  useEffect(() => {
+    const restoreSubView = (event: PopStateEvent) => {
+      const next = event.state?.youSubView as YouSubView | undefined;
+      if (
+        next === 'root' ||
+        next === 'channel' ||
+        next === 'channel-edit' ||
+        next === 'settings' ||
+        next === 'history' ||
+        next === 'playlists' ||
+        next === 'watch-later'
+      ) {
+        setSubView(next);
+      } else {
+        setSubView('root');
+      }
+    };
+
+    window.addEventListener('popstate', restoreSubView);
+    if (!window.history.state?.youSubView) {
+      window.history.replaceState({ youSubView: 'root' }, '', window.location.href);
+    }
+    return () => window.removeEventListener('popstate', restoreSubView);
+  }, []);
+
+  const navigateSubView = (next: YouSubView, replace = false) => {
+    if (replace) {
+      window.history.replaceState({ youSubView: next }, '', window.location.href);
+    } else if (window.history.state?.youSubView !== next) {
+      window.history.pushState({ youSubView: next }, '', window.location.href);
+    }
+    setSubView(next);
+  };
 
   // Real data state
   const [historyItems, setHistoryItems] = useState<UserVideoRef[]>([]);
@@ -202,14 +242,10 @@ export function YouView({
     return (
       <SettingsView
         currentUser={currentUser}
-        channel={channel}
-        userPrivate={userPrivate}
         theme={theme}
         defaultCreatorPref={defaultCreatorPref}
-        onBack={() => setSubView('root')}
+        onBack={() => navigateSubView('root')}
         onToggleTheme={onToggleTheme}
-        onChannelUpdated={onChannelUpdated}
-        onConfigSaved={onConfigSaved}
         onPrefChanged={onPrefChanged}
         onHistoryCleared={() => setHistoryItems([])}
         onSignIn={onSignIn}
@@ -219,7 +255,25 @@ export function YouView({
     );
   }
 
-  // Subview 2: Dedicated Channel Page
+  // Subview 2: Dedicated Channel Profile Editor
+  if (subView === 'channel-edit' && currentUser && channel) {
+    return (
+      <ChannelProfileEditor
+        currentUserId={currentUser.uid}
+        channel={channel}
+        userPrivate={userPrivate}
+        onSaved={(updated) => {
+          onChannelUpdated(updated);
+          onShowNotice('Channel profile updated.');
+          navigateSubView('channel', true);
+        }}
+        onCancel={() => navigateSubView('channel', true)}
+        onShowNotice={onShowNotice}
+      />
+    );
+  }
+
+  // Subview 3: Dedicated Channel Page
   if (subView === 'channel' && channel) {
     return (
       <ChannelView
@@ -227,8 +281,8 @@ export function YouView({
         videos={videos}
         likedVideoIds={likedVideoIds}
         dislikedVideoIds={dislikedVideoIds}
-        onBack={() => setSubView('root')}
-        onOpenSettings={() => setSubView('settings')}
+        onBack={() => navigateSubView('root')}
+        onEditChannel={() => navigateSubView('channel-edit')}
         onOpenUpload={onOpenUpload}
         onSelectVideo={onSelectVideo}
         onReactVideo={onReactVideo}
@@ -244,7 +298,7 @@ export function YouView({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setSubView('root')}
+              onClick={() => navigateSubView('root')}
               aria-label="Back to You Page"
               className="min-h-[44px] min-w-[44px] -ml-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors"
             >
@@ -361,7 +415,7 @@ export function YouView({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setSubView('root')}
+              onClick={() => navigateSubView('root')}
               aria-label="Back to You Page"
               className="min-h-[44px] min-w-[44px] -ml-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors"
             >
@@ -407,7 +461,7 @@ export function YouView({
             {/* Built-in Watch Later card */}
             <button
               type="button"
-              onClick={() => setSubView('watch-later')}
+              onClick={() => navigateSubView('watch-later')}
               className="w-full text-left rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#151820] p-4 sm:p-5 flex items-center justify-between hover:border-neutral-300 dark:hover:border-white/[0.16] transition-colors group"
             >
               <div className="flex items-center gap-4">
@@ -537,7 +591,7 @@ export function YouView({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setSubView('root')}
+              onClick={() => navigateSubView('root')}
               aria-label="Back to You Page"
               className="min-h-[44px] min-w-[44px] -ml-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors"
             >
@@ -646,7 +700,7 @@ export function YouView({
 
         <button
           type="button"
-          onClick={() => setSubView('settings')}
+          onClick={() => navigateSubView('settings')}
           aria-label="Settings"
           title="Settings"
           className="min-h-[44px] min-w-[44px] rounded-xl text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors"
@@ -676,7 +730,7 @@ export function YouView({
           <div className="pt-1">
             <button
               type="button"
-              onClick={() => setSubView('channel')}
+              onClick={() => navigateSubView('channel')}
               className="w-full h-11 px-4 rounded-xl bg-neutral-100 dark:bg-white/[0.08] hover:bg-neutral-200 dark:hover:bg-white/[0.14] text-neutral-900 dark:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <TvMinimalPlay className="w-4 h-4 text-rose-500" />
@@ -717,7 +771,7 @@ export function YouView({
           {/* Shortcut 1: History */}
           <button
             type="button"
-            onClick={() => setSubView('history')}
+            onClick={() => navigateSubView('history')}
             className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors group"
           >
             <div className="flex items-center gap-3.5">
@@ -734,7 +788,7 @@ export function YouView({
           {/* Shortcut 2: Playlists */}
           <button
             type="button"
-            onClick={() => setSubView('playlists')}
+            onClick={() => navigateSubView('playlists')}
             className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors group"
           >
             <div className="flex items-center gap-3.5">
@@ -751,7 +805,7 @@ export function YouView({
           {/* Shortcut 3: Watch Later */}
           <button
             type="button"
-            onClick={() => setSubView('watch-later')}
+            onClick={() => navigateSubView('watch-later')}
             className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors group"
           >
             <div className="flex items-center gap-3.5">

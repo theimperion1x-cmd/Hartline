@@ -3,7 +3,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 
-const FIRESTORE_DATABASE_ID = 'ai-studio-4265c477-6612-42b9-8633-3c1892f79832';
+const FIRESTORE_DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || '(default)';
 const SHORT_VIDEO_MAX_DURATION_SEC = 120;
 
 const app = initializeApp();

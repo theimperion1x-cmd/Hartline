@@ -1303,17 +1303,6 @@ export default function App() {
                 setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
               }
               onChannelUpdated={(updated) => setMyChannel(updated)}
-              onConfigSaved={(cloudName, uploadPreset) =>
-                setUserPrivate((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        cloudinaryCloudName: cloudName,
-                        cloudinaryUploadPreset: uploadPreset,
-                      }
-                    : prev
-                )
-              }
               onPrefChanged={(pref) => setDefaultCreatorPref(pref)}
               onSelectVideo={handleSelectVideo}
               onSelectVideoById={handleSelectVideoById}

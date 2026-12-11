@@ -33,7 +33,7 @@ interface ChannelViewProps {
   likedVideoIds: Set<string>;
   dislikedVideoIds: Set<string>;
   onBack: () => void;
-  onOpenSettings: () => void;
+  onEditChannel: () => void;
   onOpenUpload: () => void;
   onSelectVideo: (video: VideoItem) => void;
   onReactVideo: (video: VideoItem, type: ReactionType) => void;
@@ -47,7 +47,7 @@ export function ChannelView({
   likedVideoIds,
   dislikedVideoIds,
   onBack,
-  onOpenSettings,
+  onEditChannel,
   onOpenUpload,
   onSelectVideo,
   onReactVideo,
@@ -90,11 +90,11 @@ export function ChannelView({
           </button>
           <button
             type="button"
-            onClick={onOpenSettings}
+            onClick={onEditChannel}
             className="h-9 px-3.5 rounded-lg border border-neutral-300 dark:border-white/[0.12] hover:bg-neutral-100 dark:hover:bg-white/[0.08] text-neutral-800 dark:text-neutral-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>Edit Profile</span>
+            <span>Edit Channel</span>
           </button>
         </div>
       </div>
